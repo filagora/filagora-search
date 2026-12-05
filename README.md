@@ -122,6 +122,10 @@ differs. Publish it with `php artisan vendor:publish --tag=filagora-search-confi
 Extend through documented contracts, events and registries. Anything not documented
 is `@internal`.
 
+Step-by-step guides: [add a search index](docs/add-a-search-index.md),
+[switch to Meilisearch](docs/switch-to-meilisearch.md) and
+[write a search engine](docs/write-a-search-engine.md).
+
 ## Testing
 
 ```bash
