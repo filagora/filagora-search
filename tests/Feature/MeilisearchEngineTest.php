@@ -77,6 +77,7 @@ it('creates the index with its settings and reports its stats', function () {
         ->and($settings['filterableAttributes'])->toBe(['kind'])
         ->and($settings['sortableAttributes'])->toBe(['price'])
         ->and($settings['synonyms'])->toBe(['paypal' => ['pay pal']])
+        ->and($settings['rankingRules'])->toBe(['words', 'typo', 'proximity', 'attribute', 'sort', 'exactness'])
         ->and($engine->search($index, new SearchQuery('pay pal'))->ids())->toBe([])
         ->and($engine->search($index, new SearchQuery('b'))->ids())->toBe(['b-2']);
 
@@ -271,4 +272,31 @@ it('finds documents matching only the first words of a query when asked to drop 
 
     expect($engine->search($index, new SearchQuery('zen cart 1.5.8'))->ids())->toBe([])
         ->and($engine->search($index, new SearchQuery('zen cart 1.5.8', matching: MatchingStrategy::Last))->ids())->toBe([1]);
+});
+
+function newestFirstOrder(MeilisearchEngine $engine, IndexDefinition $index): array
+{
+    $engine->syncSettings($index);
+    $engine->flush($index);
+    $engine->index($index, [
+        new Document(1, ['title' => 'ot_gv', 'ts' => 1109674800]),
+        new Document(2, ['title' => 'Problem with the ot_gv module after an upgrade to version 1.5.8', 'ts' => 1733000000]),
+        new Document(3, ['title' => 'ot_gv ot_gv total is wrong', 'ts' => 1420000000]),
+    ]);
+    $engine->waitForTasks();
+
+    return $engine->search($index, new SearchQuery('ot_gv', sort: [new Sort('ts', SortDirection::DESC)]))->ids();
+}
+
+it('lets the relevance rules come before a sort unless the index asks otherwise', function () {
+    $index = new IndexDefinition('relevance_first', ['title'], sortable: ['ts']);
+
+    // The closer matches rank first and the date only breaks ties between equal ones.
+    expect(newestFirstOrder(meilisearch('rf_'), $index))->not->toBe([2, 3, 1]);
+});
+
+it('puts the sort straight after the word match when the index asks for it', function () {
+    $index = new IndexDefinition('sort_first', ['title'], sortable: ['ts'], sortBeforeRelevance: true);
+
+    expect(newestFirstOrder(meilisearch('sf_'), $index))->toBe([2, 3, 1]);
 });

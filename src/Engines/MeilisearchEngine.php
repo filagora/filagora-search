@@ -31,6 +31,12 @@ class MeilisearchEngine implements SearchEngine, WaitsForTasks
     /** The field a vector index keeps to say which documents have a vector. */
     private const HAS_VECTOR = '_has_vector';
 
+    /** Meilisearch's own order of ranking rules. */
+    private const DEFAULT_RULES = ['words', 'typo', 'proximity', 'attribute', 'sort', 'exactness'];
+
+    /** The same, with a requested sort next to the word match (see IndexDefinition::$sortBeforeRelevance). */
+    private const SORT_FIRST_RULES = ['words', 'sort', 'typo', 'proximity', 'attribute', 'exactness'];
+
     /** @var list<int> */
     private array $pendingTasks = [];
 
@@ -80,6 +86,8 @@ class MeilisearchEngine implements SearchEngine, WaitsForTasks
             'sortableAttributes' => $index->sortable,
             'synonyms' => (object) $index->synonyms,
             'pagination' => ['maxTotalHits' => $this->maxTotalHits],
+            // Always sent, so an index switched back to relevance first gets the usual order again.
+            'rankingRules' => $index->sortBeforeRelevance ? self::SORT_FIRST_RULES : self::DEFAULT_RULES,
         ];
 
         // Only a vector index declares an embedder; the others never mention one, so an engine that

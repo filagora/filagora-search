@@ -9,6 +9,11 @@ namespace Filagora\Search\Support;
  * field ranks above one in a later field. `vectorDimensions` makes the index one that can be
  * searched by meaning: its documents carry vectors of that length, supplied by the caller (this
  * package never makes embeddings), and a query may carry one to compare them with.
+ *
+ * `sortBeforeRelevance` is for an index whose callers usually sort (newest first, say). Meilisearch
+ * ranks by how well a document matches the words, typos, proximity and attribute before it looks at
+ * a requested sort, so a closer match from years ago beats a newer one. With this on, only the number
+ * of query words a document matches outranks the sort; the engines that sort strictly already agree.
  */
 final readonly class IndexDefinition
 {
@@ -26,6 +31,7 @@ final readonly class IndexDefinition
         public array $synonyms = [],
         public string $primaryKey = 'id',
         public ?int $vectorDimensions = null,
+        public bool $sortBeforeRelevance = false,
     ) {}
 
     /**
