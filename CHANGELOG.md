@@ -5,6 +5,10 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `IndexDefinition::$sortBeforeRelevance`, for an index whose callers usually sort. On Meilisearch the requested sort then ranks straight after the number of query words matched, ahead of typos, proximity and attribute, so a newest-first search lists the newest of the matches first, not a closer match from years ago. The ranking rules are now always sent with the other settings, Meilisearch's own order unless this is on. The array and database engines already sort strictly and are unchanged.
+
 ## [0.2.7] - 2026-11-26
 
 ### Fixed
